@@ -1,0 +1,57 @@
+# Dunes & Co
+
+> Ceramics, textiles and small furniture, made in small batches and sold from
+> Al Quoz, Dubai. All prices are in AED (United Arab Emirates dirham).
+
+This storefront is agent-readable: every price, variant and availability value
+is available as JSON and in server-rendered HTML. No JavaScript execution is
+required to discover, price or purchase a product.
+
+IMPORTANT: this is a demonstration storefront. The checkout endpoints are
+SIMULATED — no card is charged, no payment is taken and no order is fulfilled.
+
+Base URL: https://checkout-ready-target.vercel.app
+
+## Machine-readable endpoints
+
+- [Catalog](/api/catalog): `GET /api/catalog` — every product with `sku`,
+  `slug`, `title`, `price`, `currency`, `availability`, `variants` and `url`.
+  The `slug` matches the product page path: `/products/{slug}`.
+- [Quote](/api/checkout/quote?sku=DNC-001&qty=1): `GET /api/checkout/quote?sku={sku}&qty={qty}`
+  — line totals plus payment options, including a simulated split-payment
+  option of 4 interest-free instalments (`id: "split-4"`, `simulated: true`,
+  14 days apart). Optional `variant={variant}` query parameter.
+- Order (simulated): `POST /api/checkout/order` with JSON body
+  `{"sku": "DNC-001", "qty": 1, "variant": "Sand", "paymentOption": "split-4"}`
+  — returns a simulated confirmation and instalment schedule. Nothing is
+  charged or shipped.
+
+## Purchase flow
+
+1. `GET /api/catalog` and select a product by `sku`.
+2. `GET /api/checkout/quote?sku={sku}&qty={qty}&variant={variant}` to read the
+   total and the payment options (`pay-in-full` or the simulated `split-4`).
+3. `POST /api/checkout/order` with the chosen `sku`, `qty`, `variant` and
+   `paymentOption` to receive a simulated order confirmation.
+
+## Product pages
+
+Each product page server-renders the price, availability, variants and a
+JSON-LD `Product` block (with `offers`, `availability` and one `Offer` per
+variant) inside a `<script type="application/ld+json">` tag in the raw HTML.
+
+- [Mesa Dinner Plate](/products/mesa-dinner-plate): AED 95 — DNC-001
+- [Dune Linen Throw](/products/dune-linen-throw): AED 320 — DNC-002
+- [Wadi Carafe Set](/products/wadi-carafe-set): AED 240 — DNC-003
+- [Ghaf Side Table](/products/ghaf-side-table): AED 1200 — DNC-004
+- [Sabkha Serving Bowl](/products/sabkha-serving-bowl): AED 185 — DNC-005
+- [Falaj Bath Towel](/products/falaj-bath-towel): AED 90 — DNC-006
+- [Barjeel Table Lamp](/products/barjeel-table-lamp): AED 540 — DNC-007
+- [Liwa Floor Cushion](/products/liwa-floor-cushion): AED 260 — DNC-008
+
+## Notes
+
+- Currency is always AED; prices exclude nothing and include no tax.
+- Shipping in the quote is AED 25 and free over AED 500 (simulated).
+- Legacy endpoints `/api/price` and `/api/variants` remain for the existing
+  client components; prefer `/api/catalog`.
