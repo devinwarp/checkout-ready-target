@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { catalog, getProduct } from "@/lib/catalog";
-import ClientPrice from "./ClientPrice";
+import { productJsonLd } from "@/lib/agentCommerce";
 import VariantPicker from "./VariantPicker";
 
 export function generateStaticParams() {
@@ -18,6 +18,12 @@ export default async function ProductPage({
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-12 grid gap-12 md:grid-cols-2">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(productJsonLd(product)),
+        }}
+      />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={product.imageUrl}
@@ -31,11 +37,7 @@ export default async function ProductPage({
         </p>
 
         <div className="mt-6 font-medium">
-          {product.serverPrice ? (
-            <span className="text-2xl">AED {product.priceAED}</span>
-          ) : (
-            <ClientPrice sku={product.sku} />
-          )}
+          <span className="text-2xl">AED {product.priceAED}</span>
         </div>
 
         <p className="mt-6 leading-relaxed text-charcoal-700">
