@@ -12,3 +12,5 @@ client.
 npm install
 npm run dev
 ```
+
+<!-- preview smoke test -->
