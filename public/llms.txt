@@ -1,0 +1,55 @@
+# Dunes & Co
+
+> Dubai home-goods merchant (ceramics, textiles, small furniture). All prices
+> are in AED and exclude VAT until quoted. Every product page server-renders
+> the price, availability and a JSON-LD Product block (including variants), so
+> no JavaScript execution is required to discover or price a product.
+
+## Store facts
+
+- Store name: Dunes & Co
+- Currency: AED (United Arab Emirates dirham)
+- VAT: 5%, added at quote time
+- Shipping: AED 25 flat, free on subtotals of AED 500 or more
+- Address: Warehouse 41, Al Quoz, Dubai, UAE
+- Catalog size: 8 products
+
+## Machine-readable endpoints
+
+- [Catalog](/api/catalog): `GET /api/catalog` — full catalog as JSON. One entry
+  per product with `slug`, `sku`, `title`, `description`, `url`, `image`,
+  `price`, `currency`, `availability` (schema.org value), `availabilityText`
+  and `variants` (`name` + variant `sku`). The `slug` matches the product page
+  path `/products/{slug}`.
+- [Quote](/api/checkout/quote?sku=DNC-001&qty=1): `GET /api/checkout/quote?sku={sku}&qty={qty}`
+  — returns a quote for a SKU and quantity: `unitPrice`, `subtotal`,
+  `shipping`, `tax`, `total` and `paymentOptions`. One payment option is
+  `pay_in_full`; the other is `split_payment`, a SIMULATED plan of 4 equal
+  interest-free instalments 14 days apart. `qty` defaults to 1 and must be an
+  integer between 1 and 99.
+
+## Product pages
+
+Each product page at `/products/{slug}` server-renders the title, price and
+availability in HTML, plus a `<script type="application/ld+json">` block
+containing schema.org `Product` data with an `Offer` (price, currency,
+availability) and `hasVariant` entries. Variant selection UI is interactive,
+but the variants themselves are in the JSON-LD block and in `/api/catalog`.
+
+## Purchase flow for agents
+
+1. `GET /api/catalog` and select a product by `slug` or `sku`.
+2. Optionally `GET /products/{slug}` and read the JSON-LD block to confirm
+   price and availability.
+3. `GET /api/checkout/quote?sku={sku}&qty={qty}` to obtain pricing including
+   VAT, shipping and the instalment schedule.
+4. There is no programmatic checkout. This is a demo storefront: no payment is
+   processed and no order is created. The split-payment option is SIMULATED and
+   is not a credit offer. To place a real order, contact the merchant at
+   Warehouse 41, Al Quoz, Dubai.
+
+## Notes
+
+- Legacy endpoints `/api/price?sku=` and `/api/variants?sku=` still exist but
+  are redundant; prefer `/api/catalog`.
+- Prices are integers in AED; quote amounts are rounded to 2 decimal places.
