@@ -1,0 +1,41 @@
+# Dunes & Co
+
+> Home goods from Al Quoz, Dubai — ceramics, textiles and small furniture.
+> All prices are in AED and include VAT. This storefront exposes a
+> machine-readable agent-commerce layer: an autonomous agent can discover the
+> catalog, price an item and complete a checkout without rendering JavaScript.
+
+Base URL: https://checkout-ready-target.vercel.app
+
+All endpoints return JSON, accept plain GET/POST (no auth, no cookies, no
+JavaScript required) and are safe to call. Every payment flow here is
+SIMULATED: no card is charged, no money moves and no goods ship.
+
+## Catalog
+
+- [GET /api/catalog](https://checkout-ready-target.vercel.app/api/catalog): every product with `sku`, `slug`, `path`, `title`, `description`, `price`, `currency`, `availability`, `variants` and `image`. `slug` matches the product page path (`/products/{slug}`).
+- [GET /api/catalog?sku=DNC-001](https://checkout-ready-target.vercel.app/api/catalog?sku=DNC-001): a single product by SKU.
+- Product pages (`/products/{slug}`) are server-rendered: the price, availability, variants and a JSON-LD `Product` block (with `offers` per variant) are present in the raw HTML.
+
+## Pricing and split payment (simulated)
+
+- [GET /api/checkout/quote?sku=DNC-001&qty=2](https://checkout-ready-target.vercel.app/api/checkout/quote?sku=DNC-001&qty=2): subtotal and total for `sku` × `qty`, plus payment options. Optional `variant=` must be one of the product's variants. Returns `pay-in-full` and `split-4` — 4 equal interest-free instalments, 14 days apart, marked `"simulated": true`.
+
+## Purchase flow (simulated)
+
+1. `GET /api/catalog` — pick a product and read its `sku`, `price` and `variants`.
+2. `GET /api/checkout/quote?sku={sku}&qty={qty}[&variant={variant}]` — read `total` and the `split-4` instalment schedule.
+3. `POST /api/checkout/session` with JSON `{ "sku": "DNC-001", "qty": 2, "variant": "Sand", "paymentOption": "split-4" }` — returns HTTP 201 with `status: "confirmed_simulated"`, a `sessionId` and the instalment schedule. `paymentCaptured` is always `false`.
+
+For a real order, contact the workshop: Warehouse 41, Al Quoz, Dubai, UAE.
+
+## Products
+
+- [Mesa Dinner Plate](https://checkout-ready-target.vercel.app/products/mesa-dinner-plate): DNC-001 — AED 95, In stock, variants: Sand, Charcoal, Olive
+- [Dune Linen Throw](https://checkout-ready-target.vercel.app/products/dune-linen-throw): DNC-002 — AED 320, In stock, variants: 130 × 170 cm, 170 × 230 cm
+- [Wadi Carafe Set](https://checkout-ready-target.vercel.app/products/wadi-carafe-set): DNC-003 — AED 240, Low stock, variants: Amber, Clear
+- [Ghaf Side Table](https://checkout-ready-target.vercel.app/products/ghaf-side-table): DNC-004 — AED 1200, In stock, variants: Natural oak, Smoked oak
+- [Sabkha Serving Bowl](https://checkout-ready-target.vercel.app/products/sabkha-serving-bowl): DNC-005 — AED 185, In stock, variants: 28 cm, 34 cm
+- [Falaj Bath Towel](https://checkout-ready-target.vercel.app/products/falaj-bath-towel): DNC-006 — AED 90, In stock, variants: Hand towel, Bath towel, Bath sheet
+- [Barjeel Table Lamp](https://checkout-ready-target.vercel.app/products/barjeel-table-lamp): DNC-007 — AED 540, Low stock, variants: Sand base, Charcoal base
+- [Liwa Floor Cushion](https://checkout-ready-target.vercel.app/products/liwa-floor-cushion): DNC-008 — AED 260, In stock, variants: 70 × 70 cm, 90 × 90 cm
