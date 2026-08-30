@@ -51,7 +51,7 @@ export default async function ProductPage({
               ))}
             </ul>
           ) : (
-            <VariantPicker options={product.variants} />
+            <VariantPicker sku={product.sku} />
           )}
         </div>
 

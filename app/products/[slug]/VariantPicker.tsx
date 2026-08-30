@@ -1,9 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-export default function VariantPicker({ options }: { options: string[] }) {
+export default function VariantPicker({ sku }: { sku: string }) {
+  const [options, setOptions] = useState<string[] | null>(null);
   const [selected, setSelected] = useState(0);
+
+  useEffect(() => {
+    fetch(`/api/variants?sku=${encodeURIComponent(sku)}`)
+      .then((r) => r.json())
+      .then((d) => setOptions(d.variants ?? []))
+      .catch(() => setOptions([]));
+  }, [sku]);
+
+  if (options === null) {
+    return (
+      <div className="flex gap-2">
+        <span className="h-9 w-24 animate-pulse rounded-full bg-sand-200" />
+        <span className="h-9 w-24 animate-pulse rounded-full bg-sand-200" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-wrap gap-2">
