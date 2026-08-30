@@ -1,0 +1,50 @@
+# Dunes & Co
+
+> Ceramics, textiles and small furniture, made in small batches and sold from
+> our workshop in Al Quoz, Dubai. All prices are in AED (United Arab Emirates
+> Dirham) and include no hidden fees.
+
+Site: https://checkout-ready-target.vercel.app
+Currency: AED
+Ships from: Warehouse 41, Al Quoz, Dubai, UAE
+
+Every product page is fully server-rendered: title, price, availability and
+JSON-LD `Product` schema are present in the initial HTML, so no JavaScript
+execution is required to read or price a product.
+
+## Machine-readable endpoints
+
+- [Catalog](https://checkout-ready-target.vercel.app/api/catalog): `GET /api/catalog`
+  returns every product as JSON with `slug`, `sku`, `title`, `price`,
+  `currency`, `availability`, `variants` and `url`. The `slug` matches the
+  product page path: `/products/{slug}`.
+- [Quote](https://checkout-ready-target.vercel.app/api/checkout/quote?sku=DNC-001&qty=2):
+  `GET /api/checkout/quote?sku={sku}&qty={qty}` returns a priced quote for one
+  SKU, including totals and payment options. `qty` defaults to 1.
+- Product pages: `GET /products/{slug}` — HTML with an embedded
+  `application/ld+json` `Product` object (offer price, currency, availability,
+  SKU).
+
+## Purchase flow for agents
+
+1. `GET /api/catalog` and select a product by `title` or `slug`.
+2. Optionally `GET /products/{slug}` and read the JSON-LD block to confirm
+   price and availability from the page itself.
+3. `GET /api/checkout/quote?sku={sku}&qty={qty}` to obtain a total and the
+   available payment options, including a simulated 4-instalment split
+   payment.
+4. To place the order, contact the merchant: Warehouse 41, Al Quoz, Dubai, or
+   via Instagram. There is no programmatic order-placement endpoint.
+
+## Payments
+
+The quote endpoint exposes two payment options: `pay-in-full` and `split-4`
+(4 interest-free instalments, no fees). Both are **simulated** — every quote
+carries `"simulated": true` and a disclaimer. No payment is processed, no
+funds are captured and no order is created by any endpoint in this store.
+
+## Notes
+
+- Availability values are `In stock` or `Low stock`.
+- `variants` are descriptive options (colour, size); they do not change price.
+- Prices exclude shipping; quotes currently return `shipping: 0` and `tax: 0`.

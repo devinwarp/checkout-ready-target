@@ -1,10 +1,40 @@
 import { notFound } from "next/navigation";
-import { catalog, getProduct } from "@/lib/catalog";
-import ClientPrice from "./ClientPrice";
+import { catalog, getProduct, type Product } from "@/lib/catalog";
+import { brand, productUrl } from "@/lib/site";
 import VariantPicker from "./VariantPicker";
 
 export function generateStaticParams() {
   return catalog.map((p) => ({ slug: p.slug }));
+}
+
+function productSchema(product: Product) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.title,
+    description: product.description,
+    sku: product.sku,
+    image: product.imageUrl,
+    url: productUrl(product.slug),
+    brand: { "@type": "Brand", name: brand.name },
+    additionalProperty: product.variants.map((v) => ({
+      "@type": "PropertyValue",
+      name: "Option",
+      value: v,
+    })),
+    offers: {
+      "@type": "Offer",
+      url: productUrl(product.slug),
+      price: product.priceAED,
+      priceCurrency: brand.currency,
+      availability:
+        product.availability === "Low stock"
+          ? "https://schema.org/LimitedAvailability"
+          : "https://schema.org/InStock",
+      itemCondition: "https://schema.org/NewCondition",
+      seller: { "@type": "Organization", name: brand.name },
+    },
+  };
 }
 
 export default async function ProductPage({
@@ -18,6 +48,12 @@ export default async function ProductPage({
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-12 grid gap-12 md:grid-cols-2">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(productSchema(product)),
+        }}
+      />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={product.imageUrl}
@@ -31,11 +67,7 @@ export default async function ProductPage({
         </p>
 
         <div className="mt-6 font-medium">
-          {product.serverPrice ? (
-            <span className="text-2xl">AED {product.priceAED}</span>
-          ) : (
-            <ClientPrice sku={product.sku} />
-          )}
+          <span className="text-2xl">{`${brand.currency} ${product.priceAED}`}</span>
         </div>
 
         <p className="mt-6 leading-relaxed text-charcoal-700">
