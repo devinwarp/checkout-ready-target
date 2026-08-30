@@ -7,10 +7,6 @@ export type Product = {
   imageUrl: string;
   availability: "In stock" | "Low stock";
   variants: string[];
-  // true = price is rendered in server HTML (legacy pages)
-  serverPrice: boolean;
-  // true = variants rendered as plain <li> in server HTML
-  serverVariants: boolean;
 };
 
 export const catalog: Product[] = [
@@ -24,8 +20,6 @@ export const catalog: Product[] = [
     imageUrl: "https://picsum.photos/seed/mesa-plate/800/800",
     availability: "In stock",
     variants: ["Sand", "Charcoal", "Olive"],
-    serverPrice: true,
-    serverVariants: true,
   },
   {
     slug: "dune-linen-throw",
@@ -37,8 +31,6 @@ export const catalog: Product[] = [
     imageUrl: "https://picsum.photos/seed/dune-throw/800/800",
     availability: "In stock",
     variants: ["130 × 170 cm", "170 × 230 cm"],
-    serverPrice: false,
-    serverVariants: true,
   },
   {
     slug: "wadi-carafe-set",
@@ -50,8 +42,6 @@ export const catalog: Product[] = [
     imageUrl: "https://picsum.photos/seed/wadi-carafe/800/800",
     availability: "Low stock",
     variants: ["Amber", "Clear"],
-    serverPrice: true,
-    serverVariants: false,
   },
   {
     slug: "ghaf-side-table",
@@ -63,8 +53,6 @@ export const catalog: Product[] = [
     imageUrl: "https://picsum.photos/seed/ghaf-table/800/800",
     availability: "In stock",
     variants: ["Natural oak", "Smoked oak"],
-    serverPrice: false,
-    serverVariants: false,
   },
   {
     slug: "sabkha-serving-bowl",
@@ -76,8 +64,6 @@ export const catalog: Product[] = [
     imageUrl: "https://picsum.photos/seed/sabkha-bowl/800/800",
     availability: "In stock",
     variants: ["28 cm", "34 cm"],
-    serverPrice: false,
-    serverVariants: false,
   },
   {
     slug: "falaj-bath-towel",
@@ -89,8 +75,6 @@ export const catalog: Product[] = [
     imageUrl: "https://picsum.photos/seed/falaj-towel/800/800",
     availability: "In stock",
     variants: ["Hand towel", "Bath towel", "Bath sheet"],
-    serverPrice: true,
-    serverVariants: false,
   },
   {
     slug: "barjeel-table-lamp",
@@ -102,8 +86,6 @@ export const catalog: Product[] = [
     imageUrl: "https://picsum.photos/seed/barjeel-lamp/800/800",
     availability: "Low stock",
     variants: ["Sand base", "Charcoal base"],
-    serverPrice: false,
-    serverVariants: false,
   },
   {
     slug: "liwa-floor-cushion",
@@ -115,8 +97,6 @@ export const catalog: Product[] = [
     imageUrl: "https://picsum.photos/seed/liwa-cushion/800/800",
     availability: "In stock",
     variants: ["70 × 70 cm", "90 × 90 cm"],
-    serverPrice: false,
-    serverVariants: false,
   },
 ];
 

@@ -1,0 +1,39 @@
+# Dunes & Co
+
+> Ceramics, textiles and small furniture, made in small batches and sold from
+> our workshop in Al Quoz, Dubai. All prices are in AED (UAE dirham).
+
+This file describes how an autonomous shopping agent can discover, price and
+simulate the purchase of a product without executing JavaScript. Every
+endpoint below is server-rendered and returns complete data on a plain GET.
+
+## Catalog
+
+- [Machine-readable catalog](/api/catalog): JSON list of every product with
+  `sku`, `slug`, `title`, `description`, `price`, `currency`, `availability`,
+  `variants` and `path`. The `slug` matches the product page path
+  (`/products/{slug}`).
+
+## Purchase flow
+
+1. `GET /api/catalog` — list products and pick a `sku`.
+2. `GET /api/checkout/quote?sku={sku}&qty={qty}` — returns a priced quote with
+   two payment options: `pay_in_full` and `split_payment` (4 equal
+   instalments, every 2 weeks, 0% interest, no fees).
+3. `GET /products/{slug}` — the human-facing page. The price, availability and
+   variants are present in the raw server HTML, together with a JSON-LD
+   `Product` block (`offers`, `availability`, `hasVariant`).
+
+## Simulation notice
+
+Checkout is **simulated**. `/api/checkout/quote` never takes a payment, never
+creates an order and moves no funds; every response carries `"simulated": true`
+and an `X-Simulated-Checkout: true` header. To place a real order, visit the
+workshop at Warehouse 41, Al Quoz, Dubai.
+
+## Notes
+
+- Currency: AED. Prices are per unit and include no shipping or tax estimate.
+- Availability values: `InStock`, `LimitedAvailability` (schema.org codes) plus
+  a human `availabilityText`.
+- No authentication is required for any endpoint listed here.
