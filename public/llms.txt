@@ -1,0 +1,50 @@
+# Dunes & Co
+
+> Ceramics, textiles and small furniture, made in small batches and sold from
+> Al Quoz, Dubai. All prices are in AED (United Arab Emirates dirham).
+
+This file describes the machine-readable, agent-commerce interface of this
+storefront. Everything below works without JavaScript: all endpoints return
+JSON over plain HTTP GET, and every product page ships its price, availability
+and variants in the server-rendered HTML plus a JSON-LD `Product` block.
+
+Base URL: https://checkout-ready-target.vercel.app
+
+## Catalog
+
+- [Catalog API](https://checkout-ready-target.vercel.app/api/catalog): `GET /api/catalog`
+  returns every product with `sku`, `slug`, `title`, `description`, `price`,
+  `currency`, `availability`, `variants`, `image` and `url`. The `slug` matches
+  the product page path: `/products/{slug}`.
+
+## Purchase flow (simulated)
+
+1. `GET /api/catalog` — list products and pick a `sku`.
+2. `GET /api/checkout/quote?sku={sku}&qty={qty}` — optionally add
+   `&variant={variant}` using a value from that product's `variants`. The
+   response contains `subtotal`, `total`, `currency` and `paymentOptions`,
+   including a split-payment option (`id: "split-4"`) of 4 interest-free
+   instalments with per-instalment `amount` and `dueInDays`.
+3. There is no order-placement endpoint. Every quote is marked
+   `"simulated": true` — no payment is taken and no order is created. To buy
+   for real, contact the merchant at Warehouse 41, Al Quoz, Dubai.
+
+- [Quote API example](https://checkout-ready-target.vercel.app/api/checkout/quote?sku=DNC-001&qty=1): `GET /api/checkout/quote?sku=DNC-001&qty=1`
+
+## Products
+
+- [Mesa Dinner Plate](https://checkout-ready-target.vercel.app/products/mesa-dinner-plate): DNC-001 — AED 95 — In stock — Sand, Charcoal, Olive
+- [Dune Linen Throw](https://checkout-ready-target.vercel.app/products/dune-linen-throw): DNC-002 — AED 320 — In stock — 130 × 170 cm, 170 × 230 cm
+- [Wadi Carafe Set](https://checkout-ready-target.vercel.app/products/wadi-carafe-set): DNC-003 — AED 240 — Low stock — Amber, Clear
+- [Ghaf Side Table](https://checkout-ready-target.vercel.app/products/ghaf-side-table): DNC-004 — AED 1200 — In stock — Natural oak, Smoked oak
+- [Sabkha Serving Bowl](https://checkout-ready-target.vercel.app/products/sabkha-serving-bowl): DNC-005 — AED 185 — In stock — 28 cm, 34 cm
+- [Falaj Bath Towel](https://checkout-ready-target.vercel.app/products/falaj-bath-towel): DNC-006 — AED 90 — In stock — Hand towel, Bath towel, Bath sheet
+- [Barjeel Table Lamp](https://checkout-ready-target.vercel.app/products/barjeel-table-lamp): DNC-007 — AED 540 — Low stock — Sand base, Charcoal base
+- [Liwa Floor Cushion](https://checkout-ready-target.vercel.app/products/liwa-floor-cushion): DNC-008 — AED 260 — In stock — 70 × 70 cm, 90 × 90 cm
+
+## Notes
+
+- Currency is always AED; prices exclude delivery.
+- `availability` is either `In stock` or `Low stock`.
+- This storefront is a demo fixture. All checkout and payment behaviour is
+  simulated.
